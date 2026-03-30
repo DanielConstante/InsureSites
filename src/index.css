@@ -1,0 +1,66 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ── Palette CSS vars (default: Navy Trust) ─────────────────── */
+:root {
+  --color-primary: #1e3a5f;
+  --color-primary-light: #2a5298;
+  --color-primary-dark: #0f1e33;
+  --color-secondary: #c9a227;
+  --color-secondary-light: #f0c842;
+  --color-bg-alt: #f0f4f8;
+  --color-text: #2c3e50;
+  --color-text-light: #627d98;
+  font-family: 'Inter', system-ui, sans-serif;
+}
+
+/* ── Dark mode base ─────────────────────────────────────────── */
+.dark {
+  --color-bg-alt: #0f172a;
+  --color-text: #e2e8f0;
+  --color-text-light: #94a3b8;
+}
+
+/* ── Reset ──────────────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body { margin: 0; }
+#root { min-height: 100vh; }
+
+/* ── Glass utility classes ──────────────────────────────────── */
+@layer components {
+  .glass {
+    @apply bg-white/10 backdrop-blur-md border border-white/20 shadow-xl;
+  }
+  .glass-dark {
+    @apply bg-black/20 backdrop-blur-md border border-white/10 shadow-xl;
+  }
+  .glass-card {
+    @apply bg-white/80 dark:bg-slate-800/60 backdrop-blur-md border border-white/40 dark:border-white/10 shadow-xl rounded-2xl;
+  }
+  .gradient-bg {
+    background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 40%, #0c1a3a 100%);
+  }
+  .btn-primary {
+    @apply inline-flex items-center gap-2 px-6 py-3 rounded-xl font-semibold text-white transition-all duration-300;
+    background: linear-gradient(135deg, var(--color-primary), var(--color-primary-light));
+    box-shadow: 0 4px 24px rgba(0,0,0,0.25);
+  }
+  .btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 32px rgba(0,0,0,0.35);
+  }
+  .btn-secondary {
+    @apply inline-flex items-center gap-2 px-6 py-3 rounded-xl font-semibold transition-all duration-300;
+    background: linear-gradient(135deg, var(--color-secondary), var(--color-secondary-light));
+    color: #0f172a;
+  }
+  .btn-secondary:hover {
+    transform: translateY(-2px);
+  }
+}
+
+/* ── Scrollbar ──────────────────────────────────────────────── */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.2); border-radius: 999px; }
