@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { BuilderProvider, useBuilder } from '@/context/BuilderContext'
 import Navbar from '@/components/Navbar'
 import StepSidebar from '@/components/StepSidebar'
@@ -8,7 +8,9 @@ import CustomizationForm from '@/components/CustomizationForm'
 import LivePreview from '@/components/LivePreview'
 import LandingPage from '@/pages/LandingPage'
 import OrderModal from '@/components/OrderModal'
+import TemplateSelector from '@/components/TemplateSelector'
 import { motion, AnimatePresence } from 'framer-motion'
+import { Laptop, Shield } from 'lucide-react'
 
 function BuilderContent({ onBackToLanding }) {
   const { activeStep, setSelectedTemplate } = useBuilder()
@@ -66,40 +68,107 @@ function BuilderContent({ onBackToLanding }) {
 }
 
 function AppShell() {
-  const [view, setView] = useState('landing') // 'landing' | 'builder'
-  const { setSelectedTemplate, setActiveStep } = useBuilder()
+  const [view, setView] = useState('landing') // 'landing' | 'builder' | 'mobile-blocked'
+  const [isMobile, setIsMobile] = useState(false)
+  const [showTemplateSelector, setShowTemplateSelector] = useState(false)
+  const { setSelectedTemplate, setActiveStep, language } = useBuilder()
+
+  const isEs = language === 'es'
+
+  useEffect(() => {
+    const checkMobile = () => {
+      setIsMobile(window.innerWidth < 1024)
+    }
+    checkMobile()
+    window.addEventListener('resize', checkMobile)
+    return () => window.removeEventListener('resize', checkMobile)
+  }, [])
 
   const handleSelectTemplate = (templateId) => {
+    if (isMobile) {
+      setView('mobile-blocked')
+      return
+    }
     setSelectedTemplate(templateId)
     setActiveStep(0)
     setView('builder')
   }
 
+  const handleGoToBuilder = () => {
+    setView('builder')
+  }
+
   return (
-    <AnimatePresence mode="wait">
-      {view === 'landing' ? (
-        <motion.div
-          key="landing"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0, scale: 0.98 }}
-          transition={{ duration: 0.3 }}
-        >
-          <LandingPage onSelectTemplate={handleSelectTemplate} />
-        </motion.div>
-      ) : (
-        <motion.div
-          key="builder"
-          initial={{ opacity: 0, scale: 0.98 }}
-          animate={{ opacity: 1, scale: 1 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: 0.3 }}
-          style={{ height: '100vh' }}
-        >
-          <BuilderContent onBackToLanding={() => setView('landing')} />
-        </motion.div>
-      )}
-    </AnimatePresence>
+    <>
+      <AnimatePresence mode="wait">
+        {view === 'landing' ? (
+          <motion.div
+            key="landing"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0, scale: 0.98 }}
+            transition={{ duration: 0.3 }}
+          >
+            <LandingPage 
+              onSelectTemplate={handleSelectTemplate} 
+              onOpenTemplateSelector={() => setShowTemplateSelector(true)}
+            />
+          </motion.div>
+        ) : view === 'mobile-blocked' ? (
+          <motion.div
+            key="mobile-blocked"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="min-h-screen flex items-center justify-center p-6"
+            style={{ background: '#0f172a' }}
+          >
+            <div className="text-center max-w-md">
+              <div className="w-20 h-20 rounded-full mx-auto mb-6 flex items-center justify-center" style={{ background: 'linear-gradient(135deg, #c9a227, #f0c842)' }}>
+                <Laptop size={36} className="text-slate-900" />
+              </div>
+              <h1 className="text-2xl font-black text-white mb-4">
+                {isEs ? 'Se requiere Laptop o Desktop' : 'Laptop or Desktop Required'}
+              </h1>
+              <p className="text-slate-400 mb-6">
+                {isEs 
+                  ? 'El editor de sitios web funciona mejor en laptops y desktops. Por favor, accede desde un dispositivo con pantalla más grande para continuar editando tu sitio.'
+                  : 'The website builder works best on laptops and desktops. Please access from a larger screen device to continue editing your site.'
+                }
+              </p>
+              <div className="flex items-center justify-center gap-2 text-sm text-amber-400 mb-6">
+                <Shield size={16} />
+                <span>{isEs ? 'Tus cambios se han guardado' : 'Your changes have been saved'}</span>
+              </div>
+              <button
+                onClick={() => setView('landing')}
+                className="px-6 py-3 rounded-xl font-bold"
+                style={{ background: 'linear-gradient(135deg, #c9a227, #f0c842)', color: '#0f172a' }}
+              >
+                {isEs ? 'Volver al Inicio' : 'Back to Home'}
+              </button>
+            </div>
+          </motion.div>
+        ) : (
+          <motion.div
+            key="builder"
+            initial={{ opacity: 0, scale: 0.98 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.3 }}
+            style={{ height: '100vh' }}
+          >
+            <BuilderContent onBackToLanding={() => setView('landing')} />
+          </motion.div>
+        )}
+      </AnimatePresence>
+      <TemplateSelector 
+        isOpen={showTemplateSelector}
+        onClose={() => setShowTemplateSelector(false)}
+        onSelectTemplate={handleSelectTemplate}
+        requireDesktop={isMobile}
+      />
+    </>
   )
 }
 

@@ -54,7 +54,7 @@ const templatesData = [
   },
 ]
 
-export default function LandingPage({ onSelectTemplate }) {
+export default function LandingPage({ onSelectTemplate, onOpenTemplateSelector }) {
   const { language, setLanguage, darkMode, setDarkMode } = useBuilder()
   const tt = translations[language]
   const isEs = language === 'es'
@@ -149,7 +149,7 @@ export default function LandingPage({ onSelectTemplate }) {
         </div>
         <div className="hidden md:flex items-center gap-1">
           {templatesData.map((tmpl) => (
-            <button key={tmpl.id} onClick={() => onSelectTemplate(tmpl.id)}
+            <button key={tmpl.id} onClick={() => onOpenTemplateSelector?.() || onSelectTemplate(tmpl.id)}
               className="px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer"
               style={{ color: darkMode ? 'rgba(255,255,255,0.5)' : '#64748b' }}>
               {getT(tmpl.nameKey)}
@@ -173,7 +173,7 @@ export default function LandingPage({ onSelectTemplate }) {
             {darkMode ? <Sun size={18} /> : <Moon size={18} />}
           </button>
           <button
-            onClick={() => onSelectTemplate('authority')}
+            onClick={() => onOpenTemplateSelector?.() || onSelectTemplate('authority')}
             className="flex items-center gap-2 px-5 py-2.5 rounded-xl font-bold text-sm shadow-lg hover:-translate-y-0.5 transition-all"
             style={{ background: 'linear-gradient(135deg, #c9a227, #f0c842)', color: '#0f172a' }}
           >
@@ -230,7 +230,7 @@ export default function LandingPage({ onSelectTemplate }) {
 
           <div className="flex flex-wrap gap-4 justify-center">
             <button
-              onClick={() => onSelectTemplate('authority')}
+              onClick={() => onOpenTemplateSelector?.() || onSelectTemplate('authority')}
               className="flex items-center gap-2 px-8 py-4 rounded-xl font-bold text-sm shadow-xl hover:-translate-y-0.5 transition-all"
               style={{ background: 'linear-gradient(135deg, #c9a227, #f0c842)', color: '#0f172a' }}
             >
@@ -304,7 +304,7 @@ export default function LandingPage({ onSelectTemplate }) {
 
           <div className="text-center mt-10">
             <button
-              onClick={() => onSelectTemplate('authority')}
+              onClick={() => onOpenTemplateSelector?.() || onSelectTemplate('authority')}
               className="inline-flex items-center gap-2 px-8 py-4 rounded-xl font-bold text-sm shadow-lg hover:-translate-y-0.5 transition-all"
               style={{ background: 'linear-gradient(135deg, #c9a227, #f0c842)', color: '#0f172a' }}
             >
@@ -341,7 +341,7 @@ export default function LandingPage({ onSelectTemplate }) {
                 transition={{ delay: index * 0.08 }}
                 className="group relative rounded-2xl overflow-hidden border transition-all hover:-translate-y-1 cursor-pointer"
                 style={{ borderColor: darkMode ? 'rgba(255,255,255,0.1)' : '#e2e8f0', background: darkMode ? 'rgba(255,255,255,0.03)' : '#ffffff' }}
-                onClick={() => onSelectTemplate(template.id)}
+                onClick={() => onOpenTemplateSelector?.() || onSelectTemplate(template.id)}
               >
                 <div className="aspect-[16/10] flex items-center justify-center relative overflow-hidden"
                   style={{ background: darkMode ? 'linear-gradient(135deg, rgba(30,58,95,0.3), rgba(10,15,30,0.8))' : 'linear-gradient(135deg, #f1f5f9, #e2e8f0)' }}>
@@ -371,7 +371,7 @@ export default function LandingPage({ onSelectTemplate }) {
                   </p>
                   <p className="text-xs mb-4 line-clamp-2" style={{ color: darkMode ? 'rgba(255,255,255,0.35)' : '#94a3b8' }}>{getT(template.descKey)}</p>
                   <button
-                    onClick={(e) => { e.stopPropagation(); onSelectTemplate(template.id) }}
+                    onClick={(e) => { e.stopPropagation(); onOpenTemplateSelector?.() || onSelectTemplate(template.id) }}
                     className="w-full flex items-center justify-center gap-2 px-4 py-3 rounded-xl font-bold text-sm shadow-md hover:-translate-y-0.5 transition-all"
                     style={{ background: 'linear-gradient(135deg, #c9a227, #f0c842)', color: '#0f172a' }}
                   >
